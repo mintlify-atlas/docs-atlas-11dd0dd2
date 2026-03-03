@@ -1,0 +1,93 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Dryft",
+  "projectDescription": "An experimental stack-based concatenative programming language with linear types and pure/impure function distinction",
+  "theme": "aspen",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4338ca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Language Guide",
+            "pages": [
+              "language/syntax",
+              "language/types",
+              "language/functions",
+              "language/control-flow",
+              "language/linear-types",
+              "language/stdlib"
+            ]
+          },
+          {
+            "group": "Compiler",
+            "pages": [
+              "compiler/cli-reference",
+              "compiler/targets",
+              "compiler/repl",
+              "compiler/build-process"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/backends",
+              "advanced/architecture",
+              "advanced/contributing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "Code Examples",
+            "pages": [
+              "examples/hello-world",
+              "examples/fizzbuzz",
+              "examples/math-functions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Stack-based concatenative syntax",
+    "Linear types for memory safety without garbage collection",
+    "Pure (fun) and impure (act) function distinction",
+    "Multiple compilation backends (C99, x86)",
+    "Interactive REPL environment",
+    "Extensible target system",
+    "Simple, bracket-free syntax"
+  ],
+  "publicApiSurface": [
+    "dryftc compile [inputfile]",
+    "dryftc --target <target>",
+    "dryftc --assembly-only",
+    "dryftc --object-only",
+    "dryftc --run",
+    "dryftc --custom-target <path>",
+    "REPL mode (no input file)",
+    "fun: (pure function definition)",
+    "act: (impure action definition)",
+    "var: (variable declaration)",
+    "when: (conditional)",
+    "then: (conditional branch)",
+    "cycle: (loop)",
+    "include: (file inclusion)",
+    "linkin (external binding)"
+  ]
+}
