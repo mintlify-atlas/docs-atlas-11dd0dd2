@@ -1,80 +1,362 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Write, compile, and run your first Dryft program in minutes"
 ---
 
-## Get started in three steps
+# Quick Start
 
-Get your documentation site running locally and make your first customization.
+This guide will walk you through creating and running your first Dryft program.
 
-### Step 1: Set up your local environment
+## Your First Program: Hello World
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+Let's start with the classic "Hello, World!" example.
+
+<Steps>
+  <Step title="Create a new file">
+    Create a file named `hello.dry`:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```bash
+    touch hello.dry
+    ```
+  </Step>
+
+  <Step title="Write the code">
+    Open `hello.dry` and add the following:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```dryft hello.dry
+    include: std/io
 
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    act: main
+        "Hello, World!\n" prints ;
+    ```
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    Let's break this down:
+    - `include: std/io` - Imports the standard I/O library
+    - `act: main` - Defines the main action (entry point)
+    - `"Hello, World!\n" prints` - Pushes a string to the stack and prints it
+    - `;` - Ends the action definition
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Compile the program">
+    Compile using the default GCC backend:
+    
+    ```bash
+    dryftc hello.dry
+    ```
+    
+    This will:
+    1. Compile `hello.dry` to C code (`build/ir.c`)
+    2. Compile the standard library
+    3. Assemble the C code to an object file
+    4. Link everything into an executable (`a.out`)
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+  <Step title="Run the executable">
+    Execute your program:
+    
+    ```bash
+    ./a.out
+    ```
+    
+    Output:
+    ```
+    Hello, World!
+    ```
+  </Step>
+</Steps>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+You can compile and run in one step using the `-r` flag:
+```bash
+dryftc hello.dry -r
+```
 </Note>
+
+## Understanding the Stack
+
+Dryft is a stack-based language. Values are pushed onto a stack and operations consume them:
+
+```dryft
+# Push 3 and 4 onto the stack, then add them
+3 4 +        # Stack: [7]
+
+# Push another value and multiply
+2 *          # Stack: [14]
+```
+
+## Example: Simple Arithmetic
+
+Create `math_example.dry`:
+
+```dryft
+include: std/io
+
+act: main
+    # Solve: (6/2)(1+2)
+    "(6/2)(1+2) = " prints
+    6 2 / 1 2 + * printi
+    "\n" prints
+    
+    # Solve: 6/(2(1+2))
+    "6/(2(1+2)) = " prints
+    6 2 1 + 2 * / printi
+    "\n" prints
+;
+```
+
+Compile and run:
+```bash
+dryftc math_example.dry -r
+```
+
+Output:
+```
+(6/2)(1+2) = 9
+6/(2(1+2)) = 1
+```
+
+<Note>
+No operator precedence rules needed! Operations are evaluated left-to-right as they appear.
+</Note>
+
+## Variables and Functions
+
+Dryft supports variables and function definitions:
+
+```dryft
+include: std/io
+
+# Pure function: doubles a number
+fun: double
+    copy + ;
+
+# Pure function: increments a number
+fun: inc
+    1 + ;
+
+act: main
+    # Store value in variable
+    5 var: x
+    
+    # Use the variable
+    $x double printi "\n" prints
+    
+    # Update the variable
+    $x inc x!
+    $x printi "\n" prints
+;
+```
+
+<CodeGroup>
+```dryft Variables
+5 var: x          # Declare and initialize x with 5
+$x                # Read variable x (pushes value to stack)
+10 x!             # Update x with new value (10)
+```
+
+```dryft Functions
+fun: square       # Pure function
+    copy * ;
+    
+act: display      # Action (can do I/O)
+    printi ;
+```
+</CodeGroup>
+
+## Control Flow Example
+
+Let's create a simple counting program using loops and conditionals:
+
+```dryft
+include: std/io
+
+act: main
+    10 var: max
+    0 var: i
+    
+    cycle:
+        $i $max =? then break ;
+        $i printi " " prints
+        $i 1 + i!
+    :cycle
+    
+    "\n" prints
+;
+```
+
+Compile and run:
+```bash
+dryftc count.dry -r
+```
+
+Output:
+```
+0 1 2 3 4 5 6 7 8 9
+```
+
+## Complete Example: Factorial Calculator
+
+Here's a more advanced example showing pure functions with variables and loops:
+
+```dryft
+include: std/io
+
+# Calculate n!
+fun: factorial var: n
+    1 var: result
+    cycle: $n 0 =? then break ;
+        $result $n * result!
+        $n 1 - n!
+    :cycle
+    $result
+:fun
+
+act: main
+    "10! = " prints
+    10 factorial printi
+    "\n" prints
+;
+```
+
+Output:
+```
+10! = 3628800
+```
+
+## Compiler Options
+
+The `dryftc` compiler supports several useful options:
+
+<CodeGroup>
+```bash Basic Usage
+# Compile with default target (GCC)
+dryftc program.dry
+
+# Compile and run
+dryftc program.dry -r
+```
+
+```bash Specify Target
+# Use x86-64 assembly backend
+dryftc program.dry -t elf
+
+# Use custom target configuration
+dryftc program.dry --custom-target my-target.toml
+```
+
+```bash Assembly Output
+# Only generate assembly, don't compile
+dryftc program.dry --assembly-only
+
+# Save assembly to specific file
+dryftc program.dry -a output.c
+
+# Generate object file only (no linking)
+dryftc program.dry --object-only
+```
+</CodeGroup>
+
+## Interactive REPL
+
+Dryft includes a REPL (Read-Eval-Print Loop) for interactive development:
+
+```bash
+dryftc
+```
+
+Example REPL session:
+```
+Dryft repl> 3 4 + printi
+7
+Dryft repl> 5 var: x
+Dryft repl> $x 10 * printi
+50
+Dryft repl> .help
+.help/help  => display this screen
+.exit/.quit => leave the REPL, terminating this process
+.view       => inspect the contents of generated IR from last execution
+Dryft repl> .exit
+```
+
+<Note>
+The x86 backend is not stable in the REPL environment. Use the default GCC backend for REPL sessions.
+</Note>
+
+## Example Programs
+
+Explore the `examples/` directory for more complex programs:
+
+<CardGroup cols={2}>
+  <Card title="hello.dry" icon="hand-wave">
+    Simple "Hello, World!" program
+  </Card>
+  <Card title="fizzbuzz.dry" icon="hashtag">
+    Classic FizzBuzz with conditionals and loops
+  </Card>
+  <Card title="math.dry" icon="calculator">
+    Mathematical functions: factorial and exponentiation
+  </Card>
+  <Card title="example.dry" icon="flask">
+    Comprehensive feature showcase
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+Now that you can write and compile Dryft programs, dive deeper into the language:
+
+<CardGroup cols={2}>
+  <Card title="Language Guide" icon="book" href="/language/syntax">
+    Learn Dryft's syntax, types, and features in detail
+  </Card>
+  <Card title="Standard Library" icon="books" href="/language/stdlib">
+    Explore available standard library functions
+  </Card>
+  <Card title="Examples" icon="code" href="/examples/hello-world">
+    Study complete example programs
+  </Card>
+  <Card title="Type System" icon="shapes" href="/language/types">
+    Understand Dryft's linear type system
+  </Card>
+</CardGroup>
+
+## Common Patterns
+
+### Printing Values
+
+```dryft
+42 printi              # Print integer
+"Hello" prints         # Print string
+"\n" prints            # Print newline
+```
+
+### Stack Manipulation
+
+```dryft
+copy                   # Duplicate top of stack
+swap                   # Swap top two values
+```
+
+### Comparisons
+
+```dryft
+5 5 =?                 # Equal? Returns bool
+5 3 >?                 # Greater than?
+5 3 <?                 # Less than?
+5 5 >=?                # Greater than or equal?
+```
+
+### Conditionals
+
+```dryft
+# Simple conditional
+true then: "yes" prints ;
+
+# If-else with when
+when:
+    condition then: "yes" ;
+    "no" ;
+prints
+```
+
+You're now ready to start building with Dryft!

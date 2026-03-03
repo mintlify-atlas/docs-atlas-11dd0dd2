@@ -1,0 +1,143 @@
+---
+title: CLI Reference
+description: Complete command-line interface reference for the Dryft compiler
+---
+
+The Dryft compiler (`dryftc`) provides a command-line interface for compiling Dryft source files and launching an interactive REPL.
+
+## Usage
+
+```bash
+dryftc [OPTIONS] [INPUTFILE]
+```
+
+If no input file is provided, the compiler launches in REPL mode.
+
+## Arguments
+
+<ParamField path="INPUTFILE" type="path" optional>
+  Path to the Dryft source file to compile. If omitted, launches the interactive REPL.
+</ParamField>
+
+## Options
+
+### Target Selection
+
+<ParamField path="-t, --target" type="string" default="gcc">
+  Specifies the compilation target. Must be one of the targets defined in `src/targets/`.
+  
+  Available built-in targets:
+  - `gcc` - Compiles to C99 and uses GCC for final compilation
+  - `elf` - Compiles directly to x86-64 assembly using NASM
+  
+  **Example:**
+  ```bash
+  dryftc -t elf program.dry
+  ```
+</ParamField>
+
+<ParamField path="--custom-target" type="path" optional>
+  Path to a custom target TOML descriptor file. Use this to define your own compilation pipeline.
+  
+  **Example:**
+  ```bash
+  dryftc --custom-target my-target.toml program.dry
+  ```
+</ParamField>
+
+### Output Control
+
+<ParamField path="-a, --assembly-out" type="path" optional>
+  Specifies the output file path for the generated intermediate representation (IR).
+  
+  The file extension depends on the backend:
+  - C99 backend: `.c` file
+  - x86 backend: `.asm` file
+  
+  **Example:**
+  ```bash
+  dryftc -a output.c program.dry
+  ```
+</ParamField>
+
+<ParamField path="--assembly-only" type="boolean" default={false}>
+  Only outputs the final Dryft assembly (IR). No external tooling (assembler, linker) will be called.
+  
+  Use this when you want to inspect the generated IR or handle compilation manually.
+  
+  **Example:**
+  ```bash
+  dryftc --assembly-only -a output.c program.dry
+  ```
+</ParamField>
+
+<ParamField path="--object-only" type="boolean" default={false}>
+  Only outputs an object file without additional library linking. The assembly step runs, but the final linking step is skipped.
+  
+  **Example:**
+  ```bash
+  dryftc --object-only program.dry
+  ```
+</ParamField>
+
+### Execution
+
+<ParamField path="-r, --run" type="boolean" default={false}>
+  Runs the final executable immediately after compilation using the pre-defined interpreter from the target specification.
+  
+  **Example:**
+  ```bash
+  dryftc -r program.dry
+  ```
+</ParamField>
+
+## Examples
+
+### Basic Compilation
+
+Compile a Dryft program using the default GCC target:
+
+```bash
+dryftc hello.dry
+```
+
+This produces `a.out` executable in the current directory.
+
+### Compile and Run
+
+Compile and immediately execute:
+
+```bash
+dryftc -r hello.dry
+```
+
+### Using Different Targets
+
+Compile using the x86 backend:
+
+```bash
+dryftc -t elf program.dry
+```
+
+### Inspecting Generated Code
+
+Generate C99 code without compiling:
+
+```bash
+dryftc --assembly-only -a output.c program.dry
+```
+
+### Custom Target
+
+Use a custom target definition:
+
+```bash
+dryftc --custom-target ./my-wasm-target.toml program.dry
+```
+
+## Exit Codes
+
+The compiler uses standard exit codes:
+
+- `0` - Successful compilation
+- Non-zero - Compilation error or invalid arguments
